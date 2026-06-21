@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <!-- PWA viewport: covers safe-area insets (notch/home-bar on phones) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>بطولة BAT7A DOMINO</title>
+
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Theme colour for Android Chrome address bar & task switcher -->
+  <meta name="theme-color" content="#42f5c8">
+
+  <!-- iOS / Safari standalone mode -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BAT7A">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Android Chrome (older) -->
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- MS Tiles -->
+  <meta name="msapplication-TileColor" content="#040811">
+  <meta name="msapplication-TileImage" content="icons/icon-192.png">
+
+  <!-- SEO / description -->
+  <meta name="description" content="نظام إدارة دوري الدومينو — يعمل بالكامل دون إنترنت">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero surface">
+      <div class="hero-copy">
+        <p class="eyebrow">نظام إدارة دوري محلي</p>
+        <h1>BAT7A DOMINO</h1>
+        <p class="hero-text">
+          إدارة اللاعبين، تكوين الفرق الثنائية، تشغيل دوري كامل، احتساب نقاط مباريات الدومينو مباشرة،
+          وحفظ كل شيء محليًا بدون أي خادم.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <div id="tournament-name-banner" class="stat-chip"></div>
+        <button id="export-json" class="button secondary" type="button">تصدير JSON</button>
+        <button id="backup-json" class="button secondary" type="button">نسخة احتياطية</button>
+        <label for="import-json" class="button secondary import-label">استيراد JSON</label>
+        <input id="import-json" type="file" accept="application/json">
+        <button id="reset-tournament" class="button danger" type="button">إعادة ضبط البطولة</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section id="wizard-view" class="surface view-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">معالج الإعداد</p>
+            <h2>إنشاء البطولة</h2>
+          </div>
+          <div id="wizard-step-badges" class="step-badges"></div>
+        </div>
+        <div id="wizard-content"></div>
+      </section>
+
+      <section id="dashboard-view" class="dashboard hidden">
+        <div class="dashboard-grid">
+          <section class="surface dashboard-card span-8">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">جدول الدوري</p>
+                <h2>ترتيب المجموعة A</h2>
+              </div>
+              <div id="league-meta" class="stat-chip"></div>
+            </div>
+            <div id="standings-table-wrap"></div>
+          </section>
+
+          <details class="surface dashboard-card accordion-card span-4" open>
+            <summary class="accordion-summary">
+              <div>
+                <p class="eyebrow">المباراة القادمة</p>
+                <h2>اختيار المباراة</h2>
+              </div>
+            </summary>
+            <div class="accordion-body stack">
+              <button id="generate-next-match" class="button" type="button">إنشاء المباراة القادمة</button>
+              <div id="next-match-card"></div>
+            </div>
+          </details>
+
+          <details class="surface dashboard-card accordion-card span-4">
+            <summary class="accordion-summary">
+              <div>
+                <p class="eyebrow">التقدم</p>
+                <h2>تقدم البطولة</h2>
+              </div>
+            </summary>
+            <div id="progress-panel" class="accordion-body"></div>
+          </details>
+
+          <details class="surface dashboard-card accordion-card span-4">
+            <summary class="accordion-summary">
+              <div>
+                <p class="eyebrow">التحكم</p>
+                <h2>أدوات الإدارة</h2>
+              </div>
+            </summary>
+            <div id="admin-panel" class="accordion-body"></div>
+          </details>
+
+          <details class="surface dashboard-card accordion-card span-4">
+            <summary class="accordion-summary">
+              <div>
+                <p class="eyebrow">المباريات</p>
+                <h2>المباريات المتبقية</h2>
+              </div>
+            </summary>
+            <div id="remaining-matches" class="accordion-body"></div>
+          </details>
+
+          <section class="surface dashboard-card span-8">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">البث المباشر</p>
+                <h2>شاشة المباراة المباشرة</h2>
+              </div>
+            </div>
+            <div id="live-match-panel"></div>
+          </section>
+
+          <details class="surface dashboard-card accordion-card span-6">
+            <summary class="accordion-summary">
+              <div>
+                <p class="eyebrow">السجل</p>
+                <h2>آخر المباريات</h2>
+              </div>
+            </summary>
+            <div id="recent-matches" class="accordion-body"></div>
+          </details>
+
+          <details class="surface dashboard-card accordion-card span-6">
+            <summary class="accordion-summary">
+              <div>
+                <p class="eyebrow">الفرق</p>
+                <h2>إدارة الفرق</h2>
+              </div>
+            </summary>
+            <div id="team-admin" class="accordion-body"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PWA Install Banner (shown by JS when beforeinstallprompt fires) -->
+  <div id="pwa-install-banner" class="pwa-install-banner" role="banner" aria-label="تثبيت التطبيق">
+    <div class="pwa-install-content">
+      <img src="icons/icon-192.png" alt="BAT7A icon" class="pwa-install-icon">
+      <div class="pwa-install-text">
+        <strong>أضف التطبيق للشاشة الرئيسية</strong>
+        <span>يعمل بدون إنترنت كتطبيق أصيل</span>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button id="pwa-install-btn" class="button small" type="button">تثبيت</button>
+      <button id="pwa-install-dismiss" class="button secondary small" type="button">لاحقًا</button>
+    </div>
+  </div>
+
+  <aside id="team-editor-modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-action="close-team-editor"></div>
+    <div class="modal-card surface">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">محرر الفريق</p>
+          <h2 id="team-editor-title">تعديل الفريق</h2>
+        </div>
+        <button class="button secondary small" data-action="close-team-editor" type="button">إغلاق</button>
+      </div>
+      <form id="team-editor-form" class="stack"></form>
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+
+  <!-- PWA: Service Worker registration + Install Prompt -->
+  <script>
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => {
+            console.log('[SW] Registered, scope:', reg.scope);
+
+            // Notify app when a new SW is waiting (update available)
+            reg.addEventListener('updatefound', () => {
+              const newSW = reg.installing;
+              if (!newSW) return;
+              newSW.addEventListener('statechange', () => {
+                if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+                  // New content is available — show update toast if desired
+                  console.log('[SW] New version available.');
+                }
+              });
+            });
+          })
+          .catch((err) => console.warn('[SW] Registration failed:', err));
+      });
+    }
+
+    // Install Prompt (Android Chrome "Add to Home Screen")
+    let deferredInstallPrompt = null;
+    const installBanner = document.getElementById('pwa-install-banner');
+    const installBtn    = document.getElementById('pwa-install-btn');
+    const installDismiss = document.getElementById('pwa-install-dismiss');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBanner) installBanner.classList.add('visible');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        console.log('[PWA] Install outcome:', outcome);
+        deferredInstallPrompt = null;
+        if (installBanner) installBanner.classList.remove('visible');
+      });
+    }
+
+    if (installDismiss) {
+      installDismiss.addEventListener('click', () => {
+        if (installBanner) installBanner.classList.remove('visible');
+      });
+    }
+
+    // Hide banner once already installed (standalone mode)
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      if (installBanner) installBanner.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
